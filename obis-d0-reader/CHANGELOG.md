@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- `mqtt_custom_topics` is now a list of entries with `source` and `topic` instead of a dictionary
+  - The previous format never reached the add-on, so existing entries have to be added again
+
+### Fixed
+- Connections to the MQTT and openWB brokers are now retried if the broker is not reachable when the add-on starts
+  - Previously all values were discarded until the add-on was restarted manually
+- `mqtt_topic_mode: custom` had no effect because the Supervisor removed `mqtt_custom_topics` from the configuration
+- MQTT Discovery now announces the custom topic for redirected sensors
+
 ## [1.3.2] - 2026-11-24
 
 ### Changed

@@ -80,8 +80,8 @@ configuration:
     description: >-
       Custom MQTT topic mappings for individual sensors.
       Only used when Topic Mode is set to 'custom'.
-      Format: "source_identifier": "target/topic"
-      Source can be OBIS code (e.g., "1-0:16.7.0*255") or sensor name (e.g., "power_total").
+      Each entry consists of "source" (OBIS code such as "1-0:16.7.0*255" or sensor name such as "power_total")
+      and "topic" (target topic without the wildcards "+" and "#").
       See DOCS for detailed examples and available sensor names.
 
   openwb_enabled:

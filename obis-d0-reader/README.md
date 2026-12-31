@@ -103,13 +103,17 @@ Example:
 ```yaml
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
-  "1-0:16.7.0*255": "energy/meter/power"
-  "1-0:1.8.0*255": "energy/meter/consumption"
-  "power_total": "custom/power"
-  "total_energy_import": "custom/energy"
+  - source: "1-0:16.7.0*255"
+    topic: "energy/meter/power"
+  - source: "1-0:1.8.0*255"
+    topic: "energy/meter/consumption"
+  - source: "power_l1"
+    topic: "custom/power/phase1"
+  - source: "total_energy_export"
+    topic: "custom/energy/export"
 ```
 
-You can use either OBIS codes or sensor names as keys.
+Use either the OBIS code or the sensor name as `source`. Each sensor is published to one topic.
 
 ### 4. Start Add-on
 
@@ -213,16 +217,22 @@ You can use the add-on to send data to other MQTT clients:
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
   # Send to Node-RED
-  "1-0:16.7.0*255": "nodered/power/current"
+  - source: "1-0:16.7.0*255"
+    topic: "nodered/power/current"
 
   # Send to Grafana
-  "total_energy_import": "metrics/energy/import"
-  "total_energy_export": "metrics/energy/export"
+  - source: "total_energy_import"
+    topic: "metrics/energy/import"
+  - source: "total_energy_export"
+    topic: "metrics/energy/export"
 
   # Send to ioBroker
-  "power_l1": "iobroker/energy/phase1"
-  "power_l2": "iobroker/energy/phase2"
-  "power_l3": "iobroker/energy/phase3"
+  - source: "power_l1"
+    topic: "iobroker/energy/phase1"
+  - source: "power_l2"
+    topic: "iobroker/energy/phase2"
+  - source: "power_l3"
+    topic: "iobroker/energy/phase3"
 ```
 
 ### All Values as JSON

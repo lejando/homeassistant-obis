@@ -282,7 +282,6 @@ Allows you to define custom MQTT topics for each sensor.
 **Pros:**
 - Full control over topic names
 - Integration with external systems (Node-RED, Grafana, ioBroker, etc.)
-- Can publish same data to multiple topics
 
 **When to use:**
 - When integrating with non-Home Assistant systems
@@ -293,37 +292,47 @@ Allows you to define custom MQTT topics for each sensor.
 
 ### `mqtt_custom_topics`
 
-**Type:** Dictionary (Key-Value Pairs)
+**Type:** List of entries with `source` and `topic`
 **Required:** Only when `mqtt_topic_mode: "custom"`
-**Default:** `{}` (empty)
+**Default:** `[]` (empty)
 
 Custom MQTT topic mappings for individual sensors.
 
 **Format:**
 ```yaml
 mqtt_custom_topics:
-  "source_identifier": "target/topic"
+  - source: "source_identifier"
+    topic: "target/topic"
 ```
 
-**Source identifier can be:**
+**`source` can be:**
 1. **OBIS code** (e.g., `"1-0:16.7.0*255"`)
 2. **Sensor name** (e.g., `"power_total"`)
+
+**`topic`** is the full target topic. It must not contain the MQTT wildcards `+` and `#`.
+
+Each sensor is published to exactly one topic. If a sensor is listed by OBIS code and by name, the OBIS code takes precedence. Sensors without an entry keep their standard topic.
 
 **Example 1: Simple custom topics**
 ```yaml
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
-  "power_total": "energy/current_power"
-  "total_energy_import": "energy/total_consumption"
+  - source: "power_total"
+    topic: "energy/current_power"
+  - source: "total_energy_import"
+    topic: "energy/total_consumption"
 ```
 
 **Example 2: Integration with Node-RED**
 ```yaml
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
-  "1-0:16.7.0*255": "nodered/power/current"
-  "1-0:1.8.0*255": "nodered/energy/import"
-  "1-0:2.8.0*255": "nodered/energy/export"
+  - source: "1-0:16.7.0*255"
+    topic: "nodered/power/current"
+  - source: "1-0:1.8.0*255"
+    topic: "nodered/energy/import"
+  - source: "1-0:2.8.0*255"
+    topic: "nodered/energy/export"
 ```
 
 **Example 3: Multi-system integration**
@@ -331,16 +340,22 @@ mqtt_custom_topics:
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
   # Home Assistant
-  "power_total": "homeassistant/sensor/meter/power"
+  - source: "power_total"
+    topic: "homeassistant/sensor/meter/power"
 
   # Grafana
-  "total_energy_import": "metrics/energy/import"
-  "total_energy_export": "metrics/energy/export"
+  - source: "total_energy_import"
+    topic: "metrics/energy/import"
+  - source: "total_energy_export"
+    topic: "metrics/energy/export"
 
   # ioBroker
-  "power_l1": "iobroker/energy/phase1"
-  "power_l2": "iobroker/energy/phase2"
-  "power_l3": "iobroker/energy/phase3"
+  - source: "power_l1"
+    topic: "iobroker/energy/phase1"
+  - source: "power_l2"
+    topic: "iobroker/energy/phase2"
+  - source: "power_l3"
+    topic: "iobroker/energy/phase3"
 ```
 
 **Available sensor names:**
@@ -359,7 +374,7 @@ mqtt_custom_topics:
 **Available OBIS codes:**
 See the full list in the [README.md](README.md#sensor-names-and-obis-codes)
 
-**Note:** In custom mode, Auto-Discovery still works if `mqtt_discovery: true` is set.
+**Note:** In custom mode, Auto-Discovery still works if `mqtt_discovery: true` is set. Home Assistant then reads the redirected sensors from their custom topics.
 
 ---
 
@@ -807,7 +822,7 @@ mqtt_discovery: true
 mqtt_discovery_prefix: "homeassistant"
 
 mqtt_topic_mode: "auto"
-mqtt_custom_topics: {}
+mqtt_custom_topics: []
 
 meter_name: "easyMeter"
 poll_interval: 2
@@ -841,7 +856,7 @@ mqtt_discovery: true
 mqtt_discovery_prefix: "homeassistant"
 
 mqtt_topic_mode: "auto"
-mqtt_custom_topics: {}
+mqtt_custom_topics: []
 
 meter_name: "MainMeter"
 poll_interval: 5
@@ -874,19 +889,28 @@ mqtt_discovery_prefix: "homeassistant"
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
   # Energy values for Grafana
-  "total_energy_import": "metrics/energy/house/import"
-  "total_energy_export": "metrics/energy/house/export"
+  - source: "total_energy_import"
+    topic: "metrics/energy/house/import"
+  - source: "total_energy_export"
+    topic: "metrics/energy/house/export"
 
   # Power values for Node-RED
-  "power_total": "nodered/energy/power/total"
-  "power_l1": "nodered/energy/power/phase1"
-  "power_l2": "nodered/energy/power/phase2"
-  "power_l3": "nodered/energy/power/phase3"
+  - source: "power_total"
+    topic: "nodered/energy/power/total"
+  - source: "power_l1"
+    topic: "nodered/energy/power/phase1"
+  - source: "power_l2"
+    topic: "nodered/energy/power/phase2"
+  - source: "power_l3"
+    topic: "nodered/energy/power/phase3"
 
   # Voltage for monitoring
-  "voltage_l1": "monitoring/grid/voltage/l1"
-  "voltage_l2": "monitoring/grid/voltage/l2"
-  "voltage_l3": "monitoring/grid/voltage/l3"
+  - source: "voltage_l1"
+    topic: "monitoring/grid/voltage/l1"
+  - source: "voltage_l2"
+    topic: "monitoring/grid/voltage/l2"
+  - source: "voltage_l3"
+    topic: "monitoring/grid/voltage/l3"
 
 meter_name: "HouseMeter"
 poll_interval: 2
@@ -919,7 +943,7 @@ mqtt_discovery: true
 mqtt_discovery_prefix: "homeassistant"
 
 mqtt_topic_mode: "auto"
-mqtt_custom_topics: {}
+mqtt_custom_topics: []
 
 # openWB Integration
 openwb_enabled: true
@@ -960,7 +984,7 @@ mqtt_discovery: false
 mqtt_discovery_prefix: "homeassistant"
 
 mqtt_topic_mode: "auto"
-mqtt_custom_topics: {}
+mqtt_custom_topics: []
 
 meter_name: "TestMeter"
 poll_interval: 5
@@ -1026,12 +1050,12 @@ sudo netstat -tulpn | grep 3000
 
 **Check these parameters:**
 - `mqtt_topic_mode`: Must be `"custom"`
-- `mqtt_custom_topics`: Verify syntax (YAML dictionary format)
+- `mqtt_custom_topics`: Must be a list of entries with `source` and `topic`
 - Sensor names must match available sensors (see list above)
 
 **Solution:**
 1. Verify YAML syntax (indentation, quotes)
-2. Check logs for "Publishing to custom topic" messages
+2. Set `log_level: "debug"` and check the log for lines containing `Publiziert`, which show the topic used
 3. Use MQTT explorer tool to verify topics
 4. Test with a simple mapping first
 

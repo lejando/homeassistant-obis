@@ -82,12 +82,15 @@ options:
   mqtt_topic_mode: "auto"
 
   # Custom MQTT topic mappings (only used when mqtt_topic_mode: "custom")
-  # Format:
-  #   "source": "target/topic"
+  # Format: list of entries with "source" and "topic"
   #
   # Source can be OBIS code or sensor name:
-  #   "1-0:16.7.0*255": "energy/power/current"
-  #   "power_total": "nodered/power"
+  #   - source: "1-0:16.7.0*255"
+  #     topic: "energy/power/current"
+  #   - source: "power_total"
+  #     topic: "nodered/power"
+  #
+  # The topic must not contain the MQTT wildcards "+" and "#".
   #
   # Available sensor names:
   #   device_id, meter_id, total_energy_import, total_energy_export,
@@ -98,10 +101,13 @@ options:
   #
   # Example for multi-system integration:
   # mqtt_custom_topics:
-  #   "power_total": "nodered/energy/power"
-  #   "total_energy_import": "grafana/energy/import"
-  #   "voltage_l1": "monitoring/grid/voltage/phase1"
-  mqtt_custom_topics: {}
+  #   - source: "power_total"
+  #     topic: "nodered/energy/power"
+  #   - source: "total_energy_import"
+  #     topic: "grafana/energy/import"
+  #   - source: "voltage_l1"
+  #     topic: "monitoring/grid/voltage/phase1"
+  mqtt_custom_topics: []
 
   # ═══════════════════════════════════════════════════════════════════════════
   # openWB Integration Settings
@@ -180,6 +186,9 @@ schema:
   mqtt_discovery: bool
   mqtt_discovery_prefix: str
   mqtt_topic_mode: list(auto|custom)
+  mqtt_custom_topics:
+    - source: str
+      topic: "match(^[^+#]+$)"
   openwb_enabled: bool
   openwb_mqtt_host: str
   openwb_mqtt_port: int

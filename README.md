@@ -134,10 +134,14 @@ Send data to custom MQTT topics:
 ```yaml
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
-  "1-0:16.7.0*255": "energy/meter/power"
-  "1-0:1.8.0*255": "energy/meter/consumption"
-  "power_total": "nodered/power/current"
-  "total_energy_import": "grafana/energy/import"
+  - source: "1-0:16.7.0*255"
+    topic: "energy/meter/power"
+  - source: "1-0:1.8.0*255"
+    topic: "energy/meter/consumption"
+  - source: "power_l1"
+    topic: "nodered/power/phase1"
+  - source: "total_energy_export"
+    topic: "grafana/energy/export"
 ```
 
 ### External Systems
