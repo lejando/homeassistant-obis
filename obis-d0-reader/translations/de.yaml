@@ -80,8 +80,8 @@ configuration:
     description: >-
       Benutzerdefinierte MQTT-Topic-Zuordnungen für einzelne Sensoren.
       Wird nur verwendet, wenn Topic-Modus auf 'custom' gesetzt ist.
-      Format: "quell_identifier": "ziel/topic"
-      Quelle kann OBIS-Code (z.B. "1-0:16.7.0*255") oder Sensorname (z.B. "power_total") sein.
+      Jeder Eintrag besteht aus "source" (OBIS-Code wie "1-0:16.7.0*255" oder Sensorname wie "power_total")
+      und "topic" (Ziel-Topic ohne die Platzhalter "+" und "#").
       Siehe DOCS für detaillierte Beispiele und verfügbare Sensornamen.
 
   openwb_enabled:

@@ -281,7 +281,7 @@ mqtt_discovery: true
 mqtt_discovery_prefix: "homeassistant"
 
 mqtt_topic_mode: "auto"
-mqtt_custom_topics: {}
+mqtt_custom_topics: []
 
 meter_name: "easyMeter"      # Your meter name
 poll_interval: 2             # Every 2 seconds
@@ -381,10 +381,14 @@ If you want to send data to other systems (Node-RED, Grafana, etc.):
 ```yaml
 mqtt_topic_mode: "custom"
 mqtt_custom_topics:
-  "1-0:16.7.0*255": "energy/power/current"
-  "1-0:1.8.0*255": "energy/consumption/total"
-  "power_total": "nodered/power"
-  "total_energy_import": "grafana/energy"
+  - source: "1-0:16.7.0*255"
+    topic: "energy/power/current"
+  - source: "1-0:1.8.0*255"
+    topic: "energy/consumption/total"
+  - source: "power_l1"
+    topic: "nodered/power/phase1"
+  - source: "total_energy_export"
+    topic: "grafana/energy/export"
 ```
 
 ### 6.2 Create Automations

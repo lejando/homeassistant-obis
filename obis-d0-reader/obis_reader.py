@@ -293,7 +293,7 @@ class OBISReader:
             config = {
                 "name": f"{self.config.meter_name} {info['name'].replace('_', ' ').title()}",
                 "unique_id": f"obis_{self.config.meter_name}_{info['name']}",
-                "state_topic": f"{self.config.mqtt_base_topic}/{info['name']}/state",
+                "state_topic": self.get_topic_for_code(obis_code, info['name']),
                 "object_id": entity_id,
             }
 
@@ -544,7 +544,10 @@ def load_config(path: str = '/data/options.json') -> Config:
             mqtt_discovery=options.get('mqtt_discovery', True),
             mqtt_discovery_prefix=options.get('mqtt_discovery_prefix', 'homeassistant'),
             mqtt_topic_mode=options.get('mqtt_topic_mode', 'auto'),
-            mqtt_custom_topics=options.get('mqtt_custom_topics', {}),
+            mqtt_custom_topics={
+                entry['source']: entry['topic']
+                for entry in options.get('mqtt_custom_topics', [])
+            },
             openwb_enabled=options.get('openwb_enabled', False),
             openwb_mqtt_host=options.get('openwb_mqtt_host', '192.168.1.50'),
             openwb_mqtt_port=options.get('openwb_mqtt_port', 1883),
