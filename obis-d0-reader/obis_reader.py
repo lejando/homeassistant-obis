@@ -200,10 +200,13 @@ class OBISReader:
                 )
 
             self.mqtt_client.on_connect = self._on_mqtt_connect
+            self.mqtt_client.on_connect_fail = self._on_mqtt_connect_fail
             self.mqtt_client.on_disconnect = self._on_mqtt_disconnect
 
             self.logger.info(f"Verbinde zu MQTT Broker {self.config.mqtt_host}:{self.config.mqtt_port}...")
-            self.mqtt_client.connect(self.config.mqtt_host, self.config.mqtt_port, 60)
+            # connect() würde bei nicht erreichbarem Broker werfen, connect_async() überlässt
+            # auch die Erstverbindung dem paho-Thread, der sie bis zum Erfolg wiederholt
+            self.mqtt_client.connect_async(self.config.mqtt_host, self.config.mqtt_port, 60)
             self.mqtt_client.loop_start()
 
         except Exception as e:
@@ -218,6 +221,13 @@ class OBISReader:
                 self.publish_discovery()
         else:
             self.logger.error(f"MQTT-Verbindung fehlgeschlagen mit Code {reason_code}")
+
+    def _on_mqtt_connect_fail(self, client, userdata):
+        """Broker nicht erreichbar, paho versucht es selbst erneut"""
+        self.logger.error(
+            f"Verbindung zu MQTT Broker {self.config.mqtt_host}:{self.config.mqtt_port} "
+            "fehlgeschlagen, wird wiederholt"
+        )
 
     def _on_mqtt_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """MQTT Disconnect Callback (VERSION2)"""
@@ -240,10 +250,11 @@ class OBISReader:
                 )
 
             self.openwb_client.on_connect = self._on_openwb_connect
+            self.openwb_client.on_connect_fail = self._on_openwb_connect_fail
             self.openwb_client.on_disconnect = self._on_openwb_disconnect
 
             self.logger.info(f"Verbinde zu openWB MQTT Broker {self.config.openwb_mqtt_host}:{self.config.openwb_mqtt_port}...")
-            self.openwb_client.connect(self.config.openwb_mqtt_host, self.config.openwb_mqtt_port, 60)
+            self.openwb_client.connect_async(self.config.openwb_mqtt_host, self.config.openwb_mqtt_port, 60)
             self.openwb_client.loop_start()
 
         except Exception as e:
@@ -256,6 +267,13 @@ class OBISReader:
             self.openwb_connected = True
         else:
             self.logger.error(f"openWB MQTT-Verbindung fehlgeschlagen mit Code {reason_code}")
+
+    def _on_openwb_connect_fail(self, client, userdata):
+        """openWB Broker nicht erreichbar, paho versucht es selbst erneut"""
+        self.logger.error(
+            f"Verbindung zu openWB MQTT Broker {self.config.openwb_mqtt_host}:{self.config.openwb_mqtt_port} "
+            "fehlgeschlagen, wird wiederholt"
+        )
 
     def _on_openwb_disconnect(self, client, userdata, disconnect_flags, reason_code, properties):
         """openWB MQTT Disconnect Callback (VERSION2)"""
@@ -508,10 +526,10 @@ class OBISReader:
             self.openwb_client.loop_stop()
             self.openwb_client.disconnect()
 
-def load_config() -> Config:
-    """Lädt Konfiguration aus /data/options.json (Home Assistant Add-on)"""
+def load_config(path: str = '/data/options.json') -> Config:
+    """Lädt die Konfiguration, die der Supervisor für das Add-on schreibt"""
     try:
-        with open('/data/options.json', 'r') as f:
+        with open(path, 'r') as f:
             options = json.load(f)
 
         return Config(
